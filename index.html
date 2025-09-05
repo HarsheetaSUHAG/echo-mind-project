@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EchoMind – Your AI Companion for Digital Well-Being</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Inter:wght@400;500&display-swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #111827; color: #D1D5DB; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Sora', sans-serif; color: #F3F4F6; }
+        #waveCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        #floating-words-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: hidden; }
+        #content-wrapper { position: relative; z-index: 10; }
+        .glass-card { background-color: rgba(42, 53, 72, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .bg-soft-blue { background-color: #5C9DED; }
+        .hover\:bg-soft-blue-dark:hover { background-color: #4F86C6; }
+        .text-soft-lavender { color: #C7B9FF; }
+        .text-muted-teal { color: #6AC1B8; }
+        .text-soft-blue { color: #5C9DED; }
+        #breathing-circle { background: linear-gradient(45deg, #C7B9FF, #6AC1B8); transition: transform 0.3s ease; animation: breathe 8s ease-in-out infinite; }
+        @keyframes breathe { 0%, 100% { transform: scale(0.85); box-shadow: 0 0 20px rgba(199, 185, 255, 0.2); } 50% { transform: scale(1); box-shadow: 0 0 45px rgba(106, 193, 184, 0.4); } }
+        .floating-word { position: absolute; bottom: -50px; font-family: 'Sora', sans-serif; color: rgba(209, 213, 219, 0.08); animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 0; } 10%, 90% { opacity: 1; } 100% { transform: translateY(-120vh); opacity: 0; } }
+
+        /* ============================================== */
+        /* == NEW: STYLES FOR POLISHED CHAT DEMO       == */
+        /* ============================================== */
+        .ai-message {
+            background-color: #374151; /* Darker gray */
+            align-self: flex-start;
+            border-radius: 20px 20px 20px 5px;
+        }
+        .user-message {
+            background-color: #5C9DED;
+            color: white;
+            align-self: flex-end;
+            border-radius: 20px 20px 5px 20px;
+        }
+        /* Style for the new input */
+        #user-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0;
+            transition: border-color 0.3s;
+        }
+        #user-input:focus {
+            outline: none;
+            border-bottom-color: #5C9DED;
+        }
+    </style>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ... all your meta tags, title, and CSS links are in here ... -->
+</head>
+
+<body>
+  <!-- ============================================== -->
+<!-- ==  NAVIGATION BAR           == -->
+<!-- ============================================== -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-20 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+            <!-- Logo -->
+            <div class="flex-shrink-0">
+                <a href="#" class="text-2xl font-bold text-white">EchoMind</a>
+            </div>
+
+            <!-- Desktop Menu Links (Corrected) -->
+            <div class="hidden md:flex md:items-center md:space-x-8">
+                <a href="how-it-works.html" class="text-gray-300 hover:text-soft-lavender transition-colors">How It Works</a>
+                <a href="#features" class="text-gray-300 hover:text-soft-lavender transition-colors">Features</a>
+                <a href="#" class="text-gray-300 hover:text-soft-lavender transition-colors">Pricing</a>
+            </div>
+
+            <!-- Desktop Action Buttons -->
+            <div class="hidden md:flex items-center space-x-4">
+                <a href="#" class="text-gray-300 hover:text-white">Log In</a>
+                <a href="app.html" class="bg-soft-blue text-white font-semibold py-2 px-4 rounded-full hover:bg-soft-blue-dark transition-colors">Get Started</a>
+            </div>
+            
+            <!-- Mobile Menu Button (Hamburger) -->
+            <div class="md:hidden flex items-center">
+                <button id="hamburger-btn" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white focus:outline-none">
+                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu (Corrected & Hidden by default) -->
+    <div id="mobile-menu" class="hidden md:hidden bg-gray-900/80 backdrop-blur-lg">
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <a href="how-it-works.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-700">How It Works</a>
+            <a href="#features" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-700">Features</a>
+            <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-700">Pricing</a>
+            <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-700">Log In</a>
+           <a href="app.html" class="block px-3 py-2 rounded-md text-base font-medium bg-soft-blue text-white">Get Started</a>
+        </div>
+    </div>
+</nav>
+    
+
+<!-- Add this empty div to prevent content from hiding under the nav -->
+<div class="nav-spacer"></div>
+    
+    <canvas id="waveCanvas"></canvas>
+    <div id="floating-words-container"></div>
+    
+    <div id="content-wrapper">
+        <!-- Hero Section -->
+        <section id="hero-section" class="relative min-h-screen flex items-center justify-center text-center overflow-hidden px-4">
+            <div class="relative z-10 max-w-3xl">
+                <h1 id="main-headline" class="text-4xl md:text-6xl font-bold leading-tight">
+                    An AI that understands<br><span class="text-soft-lavender">what you don't say.</span>
+                </h1>
+                <p class="mt-6 text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
+                    EchoMind listens to your digital rhythm to help you rediscover your emotional energy. Don't believe it? Try a glimpse below.
+                </p>
+                <div class="mt-10">
+                    <a href="#interactive-demo" class="bg-soft-blue text-white font-bold py-3 px-8 rounded-full text-lg hover:bg-soft-blue-dark transition-all duration-300 transform hover:scale-105 shadow-lg shadow-blue-500/20">
+                        Try a Glimpse
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- == REDESIGNED INTERACTIVE DEMO SECTION      == -->
+        <!-- ============================================== -->
+        <section id="interactive-demo" class="py-20 sm:py-32 px-4">
+            <div class="max-w-2xl mx-auto reveal">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">A Moment of Clarity</h2>
+                    <p class="mt-4 text-lg text-gray-300">Talk to EchoMind for a moment. No judgment. No data saved.</p>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-2xl">
+                    <!-- Chat Log with new bubble alignment -->
+                    <div id="chat-log" class="flex flex-col space-y-4 mb-4 h-80 overflow-y-auto pr-2">
+                        <!-- Initial message now supports italics -->
+                        <div class="ai-message p-4">
+                            <p>Let's skip the small talk. How are you <em>really</em> feeling today?</p>
+                        </div>
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div id="typing-indicator" class="hidden flex items-center space-x-2 p-3">
+                        <div class="w-2 h-2 bg-gray-500 rounded-full animate-pulse"></div>
+                        <div class="w-2 h-2 bg-gray-500 rounded-full animate-pulse" style="animation-delay: 0.2s;"></div>
+                        <div class="w-2 h-2 bg-gray-500 rounded-full animate-pulse" style="animation-delay: 0.4s;"></div>
+                    </div>
+
+                    <!-- New Input Form -->
+                    <form id="chat-form" class="flex items-center space-x-3 pt-4">
+                        <input type="text" id="user-input" class="flex-grow p-2 text-white placeholder-gray-500" placeholder="Share a thought..." autocomplete="off">
+                        <button id="send-btn" type="submit" class="bg-soft-blue rounded-full w-10 h-10 flex-shrink-0 flex items-center justify-center text-white hover:bg-soft-blue-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.428A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- All subsequent sections are unchanged and correct -->
+        <section id="differentiators" class="py-20 sm:py-24 px-4 bg-gray-900/30"><div class="max-w-6xl mx-auto"><div class="text-center reveal"><h2 class="text-3xl md:text-4xl font-bold">More Than an App, It's a Mirror</h2><p class="mt-4 text-lg text-gray-300 max-w-2xl mx-auto">EchoMind is built on a foundation of principles designed for your well-being.</p></div><div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"><div class="glass-card p-8 rounded-2xl text-center reveal transition-transform duration-300 hover:-translate-y-2"><div class="text-5xl mb-4">🔒</div><h3 class="text-xl font-semibold text-white">Private & Encrypted</h3><p class="mt-2 text-gray-300">Your thoughts are processed on-device and never leave your phone. Period.</p></div><div class="glass-card p-8 rounded-2xl text-center reveal transition-transform duration-300 hover:-translate-y-2" style="transition-delay: 100ms;"><div class="text-5xl mb-4">📈</div><h3 class="text-xl font-semibold text-white">Personal Growth Tracking</h3><p class="mt-2 text-gray-300">See your emotional well-being evolve with gentle, data-driven insights, not judgment.</p></div><div class="glass-card p-8 rounded-2xl text-center reveal transition-transform duration-300 hover:-translate-y-2" style="transition-delay: 200ms;"><div class="text-5xl mb-4">🌙</div><h3 class="text-xl font-semibold text-white">Always Available</h3><p class="mt-2 text-gray-300">A non-judgmental space to reflect anytime, day or night, without needing anyone else.</p></div><div class="glass-card p-8 rounded-2xl text-center reveal transition-transform duration-300 hover:-translate-y-2" style="transition-delay: 300ms;"><div class="text-5xl mb-4">🗒️</div><h3 class="text-xl font-semibold text-white">Friend & Journal</h3><p class="mt-2 text-gray-300">Feels like talking to a friend, but remembers with the precision of a private journal.</p></div></div></div></section>
+        <section id="testimonials" class="py-20 sm:py-24 px-4"><div class="max-w-6xl mx-auto"><div class="text-center reveal max-w-3xl mx-auto"><h2 class="text-3xl md:text-4xl font-bold">What It Feels Like</h2><p class="mt-4 text-lg text-gray-300">Real, unfiltered thoughts from our early beta testers.</p></div><div class="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8"><div class="glass-card p-8 rounded-2xl reveal flex flex-col h-full transition-transform duration-300 hover:-translate-y-2"><div class="text-7xl text-soft-lavender/50 font-serif leading-none">“</div><blockquote class="mt-4 flex-grow"><p class="text-lg text-gray-200">After talking to EchoMind for just 5 minutes, I felt a sense of calm I haven't experienced in weeks. It was like a weight lifted.</p></blockquote><p class="mt-6 text-right text-muted-teal font-semibold">— Anonymous User</p></div><div class="glass-card p-8 rounded-2xl reveal flex flex-col h-full transition-transform duration-300 hover:-translate-y-2" style="transition-delay: 150ms;"><div class="text-7xl text-soft-lavender/50 font-serif leading-none">“</div><blockquote class="mt-4 flex-grow"><p class="text-lg text-gray-200">I typed out and deleted a message to my boss three times. EchoMind's Unsent Thoughts vault helped me realize I wasn't angry, I was just afraid of being misunderstood.</p></blockquote><p class="mt-6 text-right text-muted-teal font-semibold">— Anonymous User</p></div><div class="glass-card p-8 rounded-2xl reveal flex flex-col h-full transition-transform duration-300 hover:-translate-y-2" style="transition-delay: 300ms;"><div class="text-7xl text-soft-lavender/50 font-serif leading-none">“</div><blockquote class="mt-4 flex-grow"><p class="text-lg text-gray-200">Finally, a space where I can be completely honest without performing for anyone. It doesn't judge, it just listens. That's everything.</p></blockquote><p class="mt-6 text-right text-muted-teal font-semibold">— Anonymous User</p></div></div></div></section>
+        <section id="mood-tools" class="py-20 sm:py-24 px-4 bg-gray-900/30"><div class="max-w-6xl mx-auto"><div class="text-center reveal max-w-3xl mx-auto"><h2 class="text-3xl md:text-4xl font-bold">A Space for Self-Awareness</h2><p class="mt-4 text-lg text-gray-300">EchoMind offers small, powerful tools to help you check in with yourself, visually.</p></div><div class="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"><div class="glass-card p-8 rounded-2xl reveal transition-transform duration-300 hover:-translate-y-2"><h3 class="text-xl font-semibold text-white text-center">How are you feeling right now?</h3><p class="text-center text-gray-400 mt-2">One tap is all it takes to acknowledge your state.</p><div class="mt-8 flex justify-around items-center"><button data-mood="sad" class="mood-emoji text-5xl transition-transform duration-200 hover:scale-110 opacity-60 hover:opacity-100">😞</button><button data-mood="uneasy" class="mood-emoji text-5xl transition-transform duration-200 hover:scale-110 opacity-60 hover:opacity-100">😕</button><button data-mood="neutral" class="mood-emoji text-5xl transition-transform duration-200 hover:scale-110 opacity-60 hover:opacity-100">😐</button><button data-mood="okay" class="mood-emoji text-5xl transition-transform duration-200 hover:scale-110 opacity-60 hover:opacity-100">🙂</button><button data-mood="happy" class="mood-emoji text-5xl transition-transform duration-200 hover:scale-110 opacity-60 hover:opacity-100">😄</button></div><div id="mood-status-wrapper" class="text-center mt-8 h-12 transition-opacity duration-500 opacity-0"><p id="mood-status" class="text-muted-teal"></p></div></div><div class="reveal flex flex-col items-center justify-center p-8" style="transition-delay: 150ms;"><div id="breathing-circle" class="w-48 h-48 rounded-full flex items-center justify-center text-center p-4"><p id="breathe-text" class="text-xl font-semibold text-white">Breathe In</p></div><p class="mt-6 text-gray-400">Sync your breath with the visual.</p></div></div></div></section>
+        <footer class="bg-gray-900/50 pt-16 pb-8 px-6 lg:px-8"><div class="max-w-6xl mx-auto"><div class="text-center mb-16"><h2 class="text-3xl font-bold">Ready to Find Your Clarity?</h2><p class="mt-4 text-gray-300">Join the waitlist to be the first to experience EchoMind.</p><div class="mt-8"><a href="app.html" class="bg-soft-blue text-white font-bold py-3 px-8 rounded-full text-lg hover:bg-soft-blue-dark transition-all duration-300 transform hover:scale-105 shadow-lg shadow-blue-500/20">Get Early Access</a></div></div><hr class="border-gray-700/50"><div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left"><div><h3 class="text-lg font-semibold text-white">About EchoMind</h3><p class="mt-4 text-gray-400">EchoMind was created on the belief that technology should serve our well-being, not drain it. Our mission is to provide a truly private, non-judgmental space for self-reflection.</p></div><div><h3 class="text-lg font-semibold text-white">Navigate</h3><ul class="mt-4 space-y-2"><li><a href="#features" class="text-gray-400 hover:text-soft-lavender transition-colors">Features</a></li><li><a href="#" class="text-gray-400 hover:text-soft-lavender transition-colors">Privacy Policy</a></li><li><a href="#" class="text-gray-400 hover:text-soft-lavender transition-colors">Contact Us</a></li></ul></div><div><h3 class="text-lg font-semibold text-white">Built on Trust</h3><div class="mt-4 flex items-center justify-center md:justify-start gap-4"><div class="flex-shrink-0"><svg class="h-12 w-12 text-soft-blue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3A5.25 5.25 0 0012 1.5zm-3.75 5.25a3.75 3.75 0 107.5 0v3h-7.5v-3z" clip-rule="evenodd" /></svg></div><p class="text-gray-400">On-Device Encryption. We can't see your thoughts, even if we wanted to.</p></div></div></div><div class="mt-16 text-center text-gray-500 text-sm"><p>&copy; 2025 EchoMind. All Rights Reserved.</p></div></div></footer>
+    </div>
+
+    <script>
+        // --- SCRIPT BLOCK ---
+
+        // Part 1: Wave Animation (Unchanged)
+        const waveCanvas = document.getElementById("waveCanvas"); const waveCtx = waveCanvas.getContext("2d"); let waveWidth, waveHeight; let time = 0; function resizeWave() { waveWidth = waveCanvas.width = window.innerWidth; waveHeight = waveCanvas.height = window.innerHeight; } window.addEventListener("resize", resizeWave); resizeWave(); function drawWave(amplitude, frequency, phase, color) { waveCtx.beginPath(); waveCtx.moveTo(0, waveHeight / 2); for (let x = 0; x < waveWidth; x++) { let y = waveHeight / 2 + Math.sin(x * frequency + time + phase) * amplitude * (waveHeight / 800); waveCtx.lineTo(x, y); } waveCtx.strokeStyle = color; waveCtx.lineWidth = 2.5; waveCtx.stroke(); } function animateWaves() { waveCtx.clearRect(0, 0, waveWidth, waveHeight); const gradient = waveCtx.createLinearGradient(0, 0, waveWidth, 0); gradient.addColorStop(0, "#C7B9FF"); gradient.addColorStop(0.5, "#5C9DED"); gradient.addColorStop(1, "#6AC1B8"); drawWave(70, 0.004, 0, gradient); drawWave(55, 0.006, Math.PI / 3, "rgba(92, 157, 237, 0.5)"); drawWave(40, 0.008, Math.PI / 2, "rgba(106, 193, 184, 0.4)"); time += 0.02; requestAnimationFrame(animateWaves); } animateWaves();
+        
+        // Part 2: Heading Scramble Animation (Unchanged)
+        class TextScramble { constructor(el) { this.el = el; this.chars = '!<>-_\\/[]{}—=+*^?#________'; this.update = this.update.bind(this); } setText(newText) { const oldText = this.el.textContent || ''; const length = Math.max(oldText.length, newText.length); const promise = new Promise((resolve) => this.resolve = resolve); this.queue = []; for (let i = 0; i < length; i++) { const from = oldText[i] || ''; const to = newText[i] || ''; const start = Math.floor(Math.random() * 40); const end = start + Math.floor(Math.random() * 40); this.queue.push({ from, to, start, end }); } cancelAnimationFrame(this.frameRequest); this.frame = 0; this.update(); return promise; } update() { let output = ''; let complete = 0; for (let i = 0, n = this.queue.length; i < n; i++) { let { from, to, start, end, char } = this.queue[i]; if (this.frame >= end) { complete++; output += to; } else if (this.frame >= start) { if (!char || Math.random() < 0.28) { char = this.randomChar(); this.queue[i].char = char; } output += `<span class="opacity-50">${char}</span>`; } else { output += from; } } this.el.innerHTML = output; if (complete === this.queue.length) { this.resolve(); } else { this.frameRequest = requestAnimationFrame(this.update); this.frame++; } } randomChar() { return this.chars[Math.floor(Math.random() * this.chars.length)]; } }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==============================================
+            // == NEW & IMPROVED INTERACTIVE DEMO SCRIPT   ==
+            // ==============================================
+            const chatLog = document.getElementById('chat-log');
+            const chatForm = document.getElementById('chat-form');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const typingIndicator = document.getElementById('typing-indicator');
+            let conversationStep = 0;
+
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const userText = userInput.value.trim();
+                if (userText === '') return;
+                appendMessage(userText, 'user');
+                userInput.value = '';
+                toggleInput(true);
+                setTimeout(() => {
+                    const aiResponse = getAIResponse(userText, conversationStep);
+                    appendMessage(aiResponse.text, 'ai');
+                    if(aiResponse.isFinal){
+                        userInput.placeholder = "Thank you for sharing.";
+                        sendBtn.disabled = true;
+                    } else {
+                        toggleInput(false);
+                    }
+                    conversationStep++;
+                }, 1800); // Slightly longer for more natural feel
+            });
+            
+            function appendMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('p-4', 'max-w-sm', 'reveal', 'visible');
+                messageDiv.classList.add(sender === 'user' ? 'user-message' : 'ai-message');
+                messageDiv.innerHTML = `<p>${text}</p>`;
+                if (sender === 'ai') { typingIndicator.classList.add('hidden'); }
+                chatLog.appendChild(messageDiv);
+                chatLog.scrollTop = chatLog.scrollHeight;
+            }
+
+            function toggleInput(isDisabled) {
+                userInput.disabled = isDisabled;
+                sendBtn.disabled = isDisabled;
+                if(isDisabled){
+                    typingIndicator.classList.remove('hidden');
+                    chatLog.scrollTop = chatLog.scrollHeight;
+                }
+            }
+
+            // REWRITTEN AI DIALOGUE
+            function getAIResponse(text, step) {
+                const lowerCaseText = text.toLowerCase();
+                if (step === 0) {
+                    if (lowerCaseText.includes('sad') || lowerCaseText.includes('down') || lowerCaseText.includes('bad') || lowerCaseText.includes('awful')) {
+                        return { text: "That sounds really tough. Thanks for being open enough to say that. Is there anything specific on your mind?", isFinal: false };
+                    } else if (lowerCaseText.includes('tired') || lowerCaseText.includes('burnt out') || lowerCaseText.includes('exhausted') || lowerCaseText.includes('drained')) {
+                        return { text: "I hear that. That feeling of being completely drained is heavy. What's one thing that's taking up most of your energy right now?", isFinal: false };
+                    } else if (lowerCaseText.includes('happy') || lowerCaseText.includes('good') || lowerCaseText.includes('great')) {
+                        return { text: "I'm so glad to hear that. It's great when things feel light. What's bringing you joy right now?", isFinal: false };
+                    } else if (lowerCaseText.includes('anxious') || lowerCaseText.includes('worried') || lowerCaseText.includes('stressed')) {
+                         return { text: "That's a very real feeling. It often feels like a knot in the chest. What does that anxiety feel like it's telling you?", isFinal: false };
+                    }
+                    else {
+                        return { text: "Thanks for sharing. It's not always easy to put a single word to it. What's the first thing that comes to mind when you think about that feeling?", isFinal: false };
+                    }
+                } else {
+                    return { text: "See how just a single question can open up a thought? This is the core of EchoMind—creating a private space to untangle these feelings, without any pressure. <br><br>This was just a glimpse. <a href='#features' class='text-soft-lavender font-bold underline'>Learn more or join the waitlist.</a>", isFinal: true };
+                }
+            }
+            
+            // Part 4: Visual Mood Tools (Unchanged)
+            const moodEmojis = document.querySelectorAll('.mood-emoji'); const moodStatusWrapper = document.getElementById('mood-status-wrapper'); const moodStatusText = document.getElementById('mood-status'); const moodMessages = { sad: "It's okay to not be okay. Thank you for acknowledging it.", uneasy: "That's a valid feeling. Let's sit with it for a moment.", neutral: "Sometimes neutral is a good place to be. A moment of quiet.", okay: "Glad to hear things are okay. A moment of simple contentment.", happy: "That's wonderful! Hold onto this feeling." }; moodEmojis.forEach(emoji => { emoji.addEventListener('click', () => { const selectedMood = emoji.dataset.mood; moodEmojis.forEach(e => { e.style.transform = 'scale(1)'; e.style.opacity = '0.6'; }); emoji.style.transform = 'scale(1.2)'; emoji.style.opacity = '1'; moodStatusText.textContent = moodMessages[selectedMood]; moodStatusWrapper.style.opacity = '1'; }); }); const breatheText = document.getElementById('breathe-text'); function updateBreatheText() { breatheText.textContent = 'Breathe In'; setTimeout(() => { breatheText.textContent = 'Breathe Out'; }, 4000); } updateBreatheText(); setInterval(updateBreatheText, 8000);
+            
+            // Part 5: Scroll-triggered Reveal for other sections (Unchanged)
+            const revealElements = document.querySelectorAll('.reveal'); const revealObserver = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); } }); }, { threshold: 0.1 }); revealElements.forEach(el => { revealObserver.observe(el); });
+
+            // Run Heading Scramble
+            const headline = document.getElementById('main-headline'); const fx = new TextScramble(headline); const finalHTML = headline.innerHTML; const plainText = headline.textContent; headline.innerHTML = ''; 
+            setTimeout(() => { const startAnimation = async () => { await fx.setText(plainText); headline.innerHTML = finalHTML; }; startAnimation(); }, 500);
+
+            // Part 6: Floating Words Script
+            const wordsContainer = document.getElementById('floating-words-container');
+            const words = ['Clarity', 'Lost', 'Hopeful', 'Anxious', 'Calm', 'Overwhelmed', 'Okay', 'Joy', 'Lonely', 'Connected', 'Tired', 'Peaceful', 'Understood', 'Empty', 'Refreshed', 'Drained'];
+            const wordCount = 25;
+            for (let i = 0; i < wordCount; i++) {
+                const wordSpan = document.createElement('span'); wordSpan.classList.add('floating-word'); wordSpan.textContent = words[Math.floor(Math.random() * words.length)];
+                wordSpan.style.left = `${Math.random() * 95}%`; wordSpan.style.fontSize = `${(Math.random() * 1.5) + 1}rem`; wordSpan.style.animationDuration = `${(Math.random() * 15) + 15}s`; wordSpan.style.animationDelay = `${Math.random() * 20}s`;
+                wordsContainer.appendChild(wordSpan);
+            }
+        });
+    </script>
+</body>
+</html>

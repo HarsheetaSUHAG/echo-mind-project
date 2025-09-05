@@ -1,0 +1,74 @@
+body {
+    font-family: 'Inter', sans-serif; /* Use a suitable font */
+    background-color: #0d1117;
+    color: #c9d1d9;
+    margin: 0;
+}
+.hero-section {
+    padding-top: 200px; /* This pushes the content down */
+    text-align: center; /* This will center your hero text */
+    min-height: 100vh; /* Optional: makes the hero section fill the screen height */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+     padding-bottom: 100px;
+     position: relative;
+    z-index: 10;
+}
+.main-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;                 /* <-- This is the most important line! */
+    justify-content: space-between; /* <-- Pushes logo and links apart */
+    align-items: center;           /* <-- Vertically aligns them in the middle */
+    padding: 20px 50px;
+    z-index: 1000;
+    background: rgba(13, 17, 23, 0.6);
+    backdrop-filter: blur(10px);
+    box-sizing: border-box; /* Good practice to prevent padding issues */
+}
+.main-nav .logo {
+    font-size: 1.5em;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+}
+
+.main-nav ul {
+    list-style: none;
+    display: flex;
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+}
+
+.main-nav ul li a {
+    color: #c9d1d9;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.main-nav ul li a:hover {
+    color: #fff;
+}
+
+#breathing-circle {
+    background: linear-gradient(45deg, #C7B9FF, #6AC1B8);
+    transition: transform 0.3s ease;
+    animation: breathe 8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% {
+        transform: scale(0.85);
+        box-shadow: 0 0 20px rgba(199, 185, 255, 0.2);
+    }
+    50% {
+        transform: scale(1);
+        box-shadow: 0 0 45px rgba(106, 193, 184, 0.4);
+    }
+}
